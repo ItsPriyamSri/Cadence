@@ -42,15 +42,6 @@ export function canBackfillDay(
     return isDueOn(rule, dateKey, habitStartedOn);
 }
 
-export function backfillDateKeys(rule: RepeatRule, habitStartedOn: string, todayKey: string): string[] {
-    const keys: string[] = [];
-    for (let age = 1; age <= 2; age++) {
-        const key = formatDateKey(subDays(parseDateKey(todayKey), age));
-        if (canBackfillDay(rule, habitStartedOn, key, todayKey)) keys.push(key);
-    }
-    return keys;
-}
-
 export function isDueOn(rule: RepeatRule, dateKey: string, habitStartedOn: string): boolean {
     if (dateKey < habitStartedOn) return false;
     switch (rule.kind) {

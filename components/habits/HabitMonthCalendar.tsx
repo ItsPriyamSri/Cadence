@@ -125,18 +125,20 @@ export function HabitMonthCalendar({ habit }: HabitMonthCalendarProps) {
                                       ? 'text-text-secondary bg-bg-secondary/70 hover:bg-bg-secondary'
                                       : 'text-white',
                                 isTodayDate && 'ring-2 ring-accent ring-offset-1 ring-offset-bg-primary',
-                                canFill && 'ring-1 ring-accent/70',
                                 isInteractive && 'cursor-pointer active:scale-95'
                             )}
-                            style={
-                                hasCheckIn && !isBeforeStart
+                            style={{
+                                ...(hasCheckIn && !isBeforeStart
                                     ? {
                                           backgroundColor: habitColor,
                                           opacity: level === 2 ? 1 : 0.45,
                                           color: level === 2 ? '#ffffff' : 'var(--text-primary)',
                                       }
-                                    : {}
-                            }
+                                    : {}),
+                                ...(canFill
+                                    ? { boxShadow: `0 0 0 2px var(--bg-primary), 0 0 0 4px ${habitColor}` }
+                                    : {}),
+                            }}
                         >
                             <span>{format(date, 'd')}</span>
                         </button>
