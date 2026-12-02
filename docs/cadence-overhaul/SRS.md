@@ -414,7 +414,7 @@ Empty list → recap hidden.
 | FR-H6 | Tap row (not the complete control) → `/habits/[id]`. |
 | FR-H7 | Complete control opens a compact chooser: Partial (`1`) / Full (`2`), then `completeHabit`. Allowed even if never started. |
 | FR-H8 | Complete-control discriminator is **already rolled**, not “has a check-in.” If `dueDate > today` (rolled; today already logged), the chooser calls `setCheckInLevel` and does not roll again. If `dueDate <= today` (due or overdue, including a started habit whose `checkIns[today] === 1`), the chooser calls `completeHabit`. Start writing `1` must not block roll. |
-| FR-H9 | Detail page: last **90 days** (30×3), paging month calendar (cells use same 0/1/2 colors), current streak, best streak, edit. |
+| FR-H9 | Detail page: last **120 days** (30×4), paging month calendar (cells use same 0/1/2 colors), current streak, best streak, edit. |
 | FR-H10 | Create via Habits FAB. Edit via detail. Fields: title, repeat (daily / every N / weekdays), start (today / tomorrow / a later date), color (palette), same-time weekly. |
 | FR-H11 | Task form Repeat section is the same convert/create path (`setTaskRepeat`). |
 | FR-H12 | Intensity chooser offers **Clear today** when today has a check-in. Calls `undoTodayCheckIn`. Partial↔Full still uses FR-H8. |

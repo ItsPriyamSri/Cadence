@@ -49,7 +49,7 @@ One authenticated user (the owner). PWA, mobile-first, AMOLED dark is the defaul
 | Identity | Habit **is** a repeating task (`repeat !== null`) |
 | Today recap | Section at the **bottom of `/tasks`**, today-only, computed live |
 | Tasks filters | All hides habits not yet due again; those sit in Upcoming until the next due day |
-| Habits list | Own nav page `/habits`. Each tile’s graph is the last 30 days (10×3). Detail shows the last 90. |
+| Habits list | Own nav page `/habits`. Each tile’s graph is the last 30 days (10×3). Detail shows the last 120 (30×4). |
 | Habit detail | `/habits/[id]`, history from the day repeat was turned on |
 | Repeat rules | Daily · every N days · specific weekdays. Start today, tomorrow, or a later date (`habitStartedOn`). Days before that are not due. |
 | Complete → roll | Immediate. Status returns to not-started. Next due is the next matching day on the **repeat grid** (anchored at `habitStartedOn`). A late completion does **not** re-anchor `everyN`. Missed due days stay empty. |

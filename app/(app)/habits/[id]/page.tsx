@@ -131,11 +131,14 @@ export default function HabitDetailPage() {
             {/* History Contribution Graph */}
             <div className="p-5 rounded-lg bg-bg-primary border border-border shadow-elev-1 space-y-3">
                 <div className="text-sm font-bold text-text-primary">Activity History</div>
-                <ContributionGraph
-                    color={habitColor}
-                    checkIns={habit.checkIns}
-                    days={historyDays}
-                />
+                <div className="overflow-x-auto">
+                    <ContributionGraph
+                        color={habitColor}
+                        checkIns={habit.checkIns}
+                        days={historyDays}
+                        minCell={12}
+                    />
+                </div>
             </div>
 
             {/* Month Calendar */}

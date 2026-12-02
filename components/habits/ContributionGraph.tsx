@@ -11,10 +11,11 @@ export interface ContributionGraphProps {
     days: string[];
     columns?: number;
     className?: string;
+    minCell?: number;
 }
 
 export const GRAPH_COLS = 30;
-export const GRAPH_ROWS = 3;
+export const GRAPH_ROWS = 4;
 export const GRAPH_DAYS = GRAPH_COLS * GRAPH_ROWS;
 
 export const LIST_COLS = 10;
@@ -36,12 +37,13 @@ export function ContributionGraph({
     days,
     className,
     columns = GRAPH_COLS,
+    minCell = 0,
 }: ContributionGraphProps) {
     return (
         <div
             aria-hidden="true"
-            className={cn('grid w-full gap-1', className)}
-            style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+            className={cn('grid', minCell ? 'w-max min-w-full gap-0.5' : 'w-full gap-1', className)}
+            style={{ gridTemplateColumns: `repeat(${columns}, minmax(${minCell}px, 1fr))` }}
         >
             {days.map((dateKey) => {
                 const level = checkIns[dateKey];
