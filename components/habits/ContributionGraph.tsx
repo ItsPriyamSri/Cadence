@@ -39,12 +39,17 @@ export function ContributionGraph({
     columns = GRAPH_COLS,
     minCell = 0,
 }: ContributionGraphProps) {
+    const rows = Math.max(1, Math.ceil(days.length / columns));
     return (
         <div
             dir="ltr"
             aria-hidden="true"
             className={cn('grid', minCell ? 'w-max min-w-full gap-0.5' : 'w-full gap-1', className)}
-            style={{ gridTemplateColumns: `repeat(${columns}, minmax(${minCell}px, 1fr))` }}
+            style={{
+                gridAutoFlow: 'column',
+                gridTemplateRows: `repeat(${rows}, auto)`,
+                gridTemplateColumns: `repeat(${columns}, minmax(${minCell}px, 1fr))`,
+            }}
         >
             {days.map((dateKey) => {
                 const level = checkIns[dateKey];
