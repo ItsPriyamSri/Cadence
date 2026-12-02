@@ -131,7 +131,7 @@ export default function HabitDetailPage() {
             {/* History Contribution Graph */}
             <div className="p-5 rounded-lg bg-bg-primary border border-border shadow-elev-1 space-y-3">
                 <div className="text-sm font-bold text-text-primary">Activity History</div>
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto overscroll-x-contain" dir="rtl">
                     <ContributionGraph
                         color={habitColor}
                         checkIns={habit.checkIns}

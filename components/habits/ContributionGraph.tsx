@@ -41,6 +41,7 @@ export function ContributionGraph({
 }: ContributionGraphProps) {
     return (
         <div
+            dir="ltr"
             aria-hidden="true"
             className={cn('grid', minCell ? 'w-max min-w-full gap-0.5' : 'w-full gap-1', className)}
             style={{ gridTemplateColumns: `repeat(${columns}, minmax(${minCell}px, 1fr))` }}
