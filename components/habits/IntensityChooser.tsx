@@ -3,8 +3,9 @@
 import React, { useState } from 'react';
 import { Modal } from '@/components/ui/Modal';
 import { Task, CheckInLevel } from '@/lib/firebase/firestore';
-import { completeHabit, setCheckInLevel, undoTodayCheckIn } from '@/lib/actions/habits';
-import { formatDateKey } from '@/lib/utils/dates';
+import { backfillCheckIn, clearBackfill, completeHabit, setCheckInLevel, undoTodayCheckIn } from '@/lib/actions/habits';
+import { formatDateKey, formatShortDate } from '@/lib/utils/dates';
+import { parseDateKey } from '@/lib/habits/logic';
 import { useAppStore } from '@/lib/store/app';
 import { Check, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
@@ -14,6 +15,7 @@ interface IntensityChooserProps {
     onClose: () => void;
     habit: Task;
     dateKey?: string; // default today
+    paintOnly?: boolean;
 }
 
 export function IntensityChooser({
@@ -21,6 +23,7 @@ export function IntensityChooser({
     onClose,
     habit,
     dateKey,
+    paintOnly = false,
 }: IntensityChooserProps) {
     const todayKey = dateKey || formatDateKey(new Date());
     const { triggerConfetti } = useAppStore();
@@ -33,7 +36,9 @@ export function IntensityChooser({
     const handleSelect = async (level: CheckInLevel) => {
         setSubmitting(true);
         try {
-            if (isAlreadyRolled) {
+            if (paintOnly) {
+                await backfillCheckIn(habit.id, todayKey, level);
+            } else if (isAlreadyRolled) {
                 await setCheckInLevel(habit.id, todayKey, level);
             } else {
                 await completeHabit(habit.id, level);
@@ -52,7 +57,8 @@ export function IntensityChooser({
     const handleClear = async () => {
         setSubmitting(true);
         try {
-            await undoTodayCheckIn(habit.id);
+            if (paintOnly) await clearBackfill(habit.id, todayKey);
+            else await undoTodayCheckIn(habit.id);
             onClose();
         } catch (error) {
             console.error('Failed to undo today’s check-in:', error);
@@ -65,7 +71,7 @@ export function IntensityChooser({
         <Modal
             isOpen={isOpen}
             onClose={onClose}
-            title="How did today go?"
+            title={paintOnly ? formatShortDate(parseDateKey(todayKey)) : 'How did today go?'}
             className="max-w-sm"
         >
             <div className="p-5 flex flex-col gap-4">
@@ -80,9 +86,11 @@ export function IntensityChooser({
                 </div>
 
                 <p className="text-sm text-text-secondary">
-                    {isAlreadyRolled
-                        ? 'Update today’s intensity. Your streak and schedule will stay intact.'
-                        : 'Choose your effort for today. Partial still keeps your momentum alive.'}
+                    {paintOnly
+                        ? 'Fills this day only.'
+                        : isAlreadyRolled
+                          ? 'Update today’s intensity. Your streak and schedule will stay intact.'
+                          : 'Choose your effort for today. Partial still keeps your momentum alive.'}
                 </p>
 
                 <div className="flex gap-3 mt-1">
@@ -132,7 +140,7 @@ export function IntensityChooser({
                         onClick={handleClear}
                         className="w-full min-h-[44px] py-2.5 rounded-md text-sm font-semibold text-text-secondary hover:text-danger hover:bg-danger-bg transition-colors disabled:opacity-60"
                     >
-                        Clear today
+                        {paintOnly ? 'Clear this day' : 'Clear today'}
                     </button>
                 )}
             </div>

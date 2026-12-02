@@ -11,6 +11,8 @@ export interface ContributionGraphProps {
     days: string[];
     columns?: number;
     className?: string;
+    selectableDays?: ReadonlySet<string>;
+    onSelectDay?: (dateKey: string) => void;
 }
 
 export const GRAPH_COLS = 30;
@@ -36,30 +38,45 @@ export function ContributionGraph({
     days,
     className,
     columns = GRAPH_COLS,
+    selectableDays,
+    onSelectDay,
 }: ContributionGraphProps) {
     return (
         <div
-            aria-hidden="true"
+            aria-hidden={onSelectDay ? undefined : true}
             className={cn('grid w-full gap-1', className)}
             style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
         >
             {days.map((dateKey) => {
                 const level = checkIns[dateKey];
                 const hasLevel = level === 1 || level === 2;
+                const selectable = Boolean(onSelectDay && selectableDays?.has(dateKey));
+                const label = `${dateKey}${level === 2 ? ' (Full)' : level === 1 ? ' (Partial)' : ' (Empty)'}`;
+                const cellClass = cn(
+                    'aspect-square rounded-[3px] transition-colors',
+                    !hasLevel && 'bg-bg-tertiary',
+                    selectable && 'ring-1 ring-inset ring-accent cursor-pointer'
+                );
+                const style = hasLevel
+                    ? { backgroundColor: color, opacity: level === 2 ? 1 : 0.42 }
+                    : undefined;
+
+                if (!selectable) {
+                    return <div key={dateKey} title={label} className={cellClass} style={style} />;
+                }
 
                 return (
-                    <div
+                    <button
                         key={dateKey}
-                        title={`${dateKey}${level === 2 ? ' (Full)' : level === 1 ? ' (Partial)' : ' (Empty)'}`}
-                        className={cn(
-                            'aspect-square rounded-[3px] transition-colors',
-                            !hasLevel && 'bg-bg-tertiary'
-                        )}
-                        style={
-                            hasLevel
-                                ? { backgroundColor: color, opacity: level === 2 ? 1 : 0.42 }
-                                : undefined
-                        }
+                        type="button"
+                        title={label}
+                        aria-label={`Mark ${label}`}
+                        onClick={(event) => {
+                            event.stopPropagation();
+                            onSelectDay?.(dateKey);
+                        }}
+                        className={cellClass}
+                        style={style}
                     />
                 );
             })}

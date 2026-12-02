@@ -1,13 +1,13 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Check, Repeat } from 'lucide-react';
 import { Task, RepeatRule } from '@/lib/firebase/firestore';
 import { ContributionGraph, rollingDays, LIST_COLS, LIST_DAYS } from './ContributionGraph';
 import { IntensityChooser } from './IntensityChooser';
-import { parseDateKey } from '@/lib/habits/logic';
+import { backfillDateKeys, parseDateKey } from '@/lib/habits/logic';
 import { addDays, formatDateKey, formatShortDate } from '@/lib/utils/dates';
 import { cn } from '@/lib/utils/cn';
 
@@ -55,6 +55,11 @@ export function HabitRow({ habit, todayKey: propTodayKey }: HabitRowProps) {
     const router = useRouter();
     const todayKey = propTodayKey || formatDateKey(new Date());
     const [chooserOpen, setChooserOpen] = useState(false);
+    const [backfillDate, setBackfillDate] = useState<string | null>(null);
+    const selectableDays = useMemo(() => {
+        if (!habit.repeat || !habit.habitStartedOn) return new Set<string>();
+        return new Set(backfillDateKeys(habit.repeat, habit.habitStartedOn, todayKey));
+    }, [habit.repeat, habit.habitStartedOn, todayKey]);
 
     const habitColor = habit.color || '#3b82f6';
     const checkInLevel = habit.checkIns[todayKey];
@@ -161,6 +166,8 @@ export function HabitRow({ habit, todayKey: propTodayKey }: HabitRowProps) {
                         checkIns={habit.checkIns}
                         days={days}
                         columns={LIST_COLS}
+                        selectableDays={selectableDays}
+                        onSelectDay={setBackfillDate}
                     />
                 </div>
             </motion.div>
@@ -170,6 +177,13 @@ export function HabitRow({ habit, todayKey: propTodayKey }: HabitRowProps) {
                 onClose={() => setChooserOpen(false)}
                 habit={habit}
                 dateKey={todayKey}
+            />
+            <IntensityChooser
+                isOpen={backfillDate !== null}
+                onClose={() => setBackfillDate(null)}
+                habit={habit}
+                dateKey={backfillDate ?? todayKey}
+                paintOnly
             />
         </>
     );

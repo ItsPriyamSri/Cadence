@@ -3,7 +3,7 @@
 import { db, doc, updateDoc, deleteField, Task, RepeatRule, CheckInLevel } from '@/lib/firebase/firestore';
 import { useTasksStore, useCalendarStore } from '@/lib/store/optimistic';
 import { formatDateKey } from '@/lib/utils/dates';
-import { firstOpenDue, setCheckIn, rollHabit, repeatRulesEqual, undoTodayCheckIn as computeUndoToday } from '@/lib/habits/logic';
+import { canBackfillDay, clearCheckIn, firstOpenDue, setCheckIn, rollHabit, repeatRulesEqual, undoTodayCheckIn as computeUndoToday } from '@/lib/habits/logic';
 import { nextHabitColor } from '@/lib/habits/palette';
 import { syncWeeklySeries, tearDownWeeklySeries } from '@/lib/actions/habitSeries';
 
@@ -168,6 +168,46 @@ export async function undoTodayCheckIn(taskId: string): Promise<void> {
         }
     } catch (error) {
         console.error('Failed to undo today’s check-in:', error);
+    }
+}
+
+export async function backfillCheckIn(taskId: string, dateKey: string, level: CheckInLevel): Promise<void> {
+    const task = useTasksStore.getState().tasks.find((t) => t.id === taskId);
+    if (!task?.repeat || !task.habitStartedOn) return;
+
+    const today = formatDateKey(new Date());
+    if (!canBackfillDay(task.repeat, task.habitStartedOn, dateKey, today)) return;
+
+    const checkIns = setCheckIn(task.checkIns, dateKey, level);
+    useTasksStore.getState().updateTask(taskId, { checkIns });
+
+    try {
+        await updateDoc(doc(db, 'tasks', taskId), { [`checkIns.${dateKey}`]: level });
+    } catch (error) {
+        console.error('Failed to backfill habit day:', error);
+    }
+}
+
+export async function clearBackfill(taskId: string, dateKey: string): Promise<void> {
+    const task = useTasksStore.getState().tasks.find((t) => t.id === taskId);
+    if (!task?.repeat || !task.habitStartedOn) return;
+    if (task.checkIns[dateKey] === undefined) return;
+
+    const today = formatDateKey(new Date());
+    if (!canBackfillDay(task.repeat, task.habitStartedOn, dateKey, today)) return;
+
+    useTasksStore.getState().updateTask(taskId, {
+        checkIns: clearCheckIn(task.checkIns, dateKey),
+        checkInElapsed: clearCheckIn(task.checkInElapsed, dateKey),
+    });
+
+    try {
+        await updateDoc(doc(db, 'tasks', taskId), {
+            [`checkIns.${dateKey}`]: deleteField(),
+            [`checkInElapsed.${dateKey}`]: deleteField(),
+        });
+    } catch (error) {
+        console.error('Failed to clear backfill:', error);
     }
 }
 

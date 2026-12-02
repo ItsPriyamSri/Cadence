@@ -29,6 +29,28 @@ function diffDays(fromKey: string, toKey: string): number {
 
 // --- 3.1 Due dates ---------------------------------------------------------
 
+/** Yesterday or the day before, and only if that day is actually due. */
+export function canBackfillDay(
+    rule: RepeatRule,
+    habitStartedOn: string,
+    dateKey: string,
+    todayKey: string,
+): boolean {
+    if (dateKey >= todayKey || dateKey < habitStartedOn) return false;
+    const age = diffDays(dateKey, todayKey);
+    if (age < 1 || age > 2) return false;
+    return isDueOn(rule, dateKey, habitStartedOn);
+}
+
+export function backfillDateKeys(rule: RepeatRule, habitStartedOn: string, todayKey: string): string[] {
+    const keys: string[] = [];
+    for (let age = 1; age <= 2; age++) {
+        const key = formatDateKey(subDays(parseDateKey(todayKey), age));
+        if (canBackfillDay(rule, habitStartedOn, key, todayKey)) keys.push(key);
+    }
+    return keys;
+}
+
 export function isDueOn(rule: RepeatRule, dateKey: string, habitStartedOn: string): boolean {
     if (dateKey < habitStartedOn) return false;
     switch (rule.kind) {

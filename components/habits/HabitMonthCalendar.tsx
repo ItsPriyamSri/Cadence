@@ -16,6 +16,7 @@ import {
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Task } from '@/lib/firebase/firestore';
 import { formatDateKey } from '@/lib/utils/dates';
+import { canBackfillDay } from '@/lib/habits/logic';
 import { IntensityChooser } from './IntensityChooser';
 import { cn } from '@/lib/utils/cn';
 
@@ -27,7 +28,7 @@ const WEEKDAY_LABELS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 export function HabitMonthCalendar({ habit }: HabitMonthCalendarProps) {
     const [currentMonth, setCurrentMonth] = useState(new Date());
-    const [todayChooserOpen, setTodayChooserOpen] = useState(false);
+    const [editDate, setEditDate] = useState<string | null>(null);
 
     const today = new Date();
     const todayKey = formatDateKey(today);
@@ -102,7 +103,11 @@ export function HabitMonthCalendar({ habit }: HabitMonthCalendarProps) {
                         return <div key={dateKey} className="aspect-square" />;
                     }
 
-                    const isInteractive = isTodayDate && hasCheckIn;
+                    const canFill =
+                        !!habit.repeat &&
+                        !!habit.habitStartedOn &&
+                        canBackfillDay(habit.repeat, habit.habitStartedOn, dateKey, todayKey);
+                    const isInteractive = (isTodayDate && hasCheckIn) || canFill;
 
                     return (
                         <button
@@ -110,9 +115,7 @@ export function HabitMonthCalendar({ habit }: HabitMonthCalendarProps) {
                             key={dateKey}
                             disabled={!isInteractive}
                             onClick={() => {
-                                if (isInteractive) {
-                                    setTodayChooserOpen(true);
-                                }
+                                if (isInteractive) setEditDate(dateKey);
                             }}
                             className={cn(
                                 'aspect-square rounded-md flex flex-col items-center justify-center text-xs font-semibold relative transition-all',
@@ -122,6 +125,7 @@ export function HabitMonthCalendar({ habit }: HabitMonthCalendarProps) {
                                       ? 'text-text-secondary bg-bg-secondary/70 hover:bg-bg-secondary'
                                       : 'text-white',
                                 isTodayDate && 'ring-2 ring-accent ring-offset-1 ring-offset-bg-primary',
+                                canFill && 'ring-1 ring-accent/70',
                                 isInteractive && 'cursor-pointer active:scale-95'
                             )}
                             style={
@@ -141,10 +145,11 @@ export function HabitMonthCalendar({ habit }: HabitMonthCalendarProps) {
             </div>
 
             <IntensityChooser
-                isOpen={todayChooserOpen}
-                onClose={() => setTodayChooserOpen(false)}
+                isOpen={editDate !== null}
+                onClose={() => setEditDate(null)}
                 habit={habit}
-                dateKey={todayKey}
+                dateKey={editDate ?? todayKey}
+                paintOnly={editDate !== null && editDate !== todayKey}
             />
         </div>
     );

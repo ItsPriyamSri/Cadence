@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { motion } from 'framer-motion';
@@ -10,10 +10,11 @@ import { useAppStore } from '@/lib/store/app';
 import { fadeIn } from '@/lib/utils/animations';
 import { CadenceLoader } from '@/components/ui/CadenceLoader';
 import { ContributionGraph, rollingDays, GRAPH_DAYS } from '@/components/habits/ContributionGraph';
+import { IntensityChooser } from '@/components/habits/IntensityChooser';
 import { HabitMonthCalendar } from '@/components/habits/HabitMonthCalendar';
 import { HabitForm } from '@/components/habits/HabitForm';
 import { Modal } from '@/components/ui/Modal';
-import { currentStreak, bestStreak } from '@/lib/habits/logic';
+import { backfillDateKeys, currentStreak, bestStreak } from '@/lib/habits/logic';
 import { formatDateKey } from '@/lib/utils/dates';
 
 export default function HabitDetailPage() {
@@ -24,6 +25,11 @@ export default function HabitDetailPage() {
 
     const habit = habits.find((h) => h.id === id);
     const todayKey = formatDateKey(new Date());
+    const [backfillDate, setBackfillDate] = useState<string | null>(null);
+    const selectableDays = useMemo(() => {
+        if (!habit?.repeat || !habit.habitStartedOn) return new Set<string>();
+        return new Set(backfillDateKeys(habit.repeat, habit.habitStartedOn, todayKey));
+    }, [habit, todayKey]);
 
     const { curStreak, maxStreak, historyDays } = useMemo(() => {
         if (!habit || !habit.repeat) {
@@ -135,11 +141,21 @@ export default function HabitDetailPage() {
                     color={habitColor}
                     checkIns={habit.checkIns}
                     days={historyDays}
+                    selectableDays={selectableDays}
+                    onSelectDay={setBackfillDate}
                 />
             </div>
 
             {/* Month Calendar */}
             <HabitMonthCalendar habit={habit} />
+
+            <IntensityChooser
+                isOpen={backfillDate !== null}
+                onClose={() => setBackfillDate(null)}
+                habit={habit}
+                dateKey={backfillDate ?? todayKey}
+                paintOnly
+            />
 
             {/* Edit Modal */}
             <Modal

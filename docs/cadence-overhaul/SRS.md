@@ -419,6 +419,7 @@ Empty list → recap hidden.
 | FR-H11 | Task form Repeat section is the same convert/create path (`setTaskRepeat`). |
 | FR-H12 | Intensity chooser offers **Clear today** when today has a check-in. Calls `undoTodayCheckIn`. Partial↔Full still uses FR-H8. |
 | FR-H13 | Delete habit uses the shared confirm + `deleteTask` (habit + every calendar event). Buttons on habit detail and the edit form. Repeat Off still converts to a one-off and keeps history. |
+| FR-H14 | A due day that is yesterday or the day before can be filled or cleared from the habit graph or month calendar. The write is `checkIns` only. `dueDate`, the timer, calendar events, and Tasks stay as they are. |
 
 ### Tasks / calendar sync
 

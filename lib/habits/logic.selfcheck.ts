@@ -16,6 +16,7 @@ import {
     undoTodayCheckIn,
     isStaleDoneTask,
     parseDateKey,
+    canBackfillDay,
 } from './logic';
 import { formatDateKey, subDays } from '@/lib/utils/dates';
 
@@ -120,5 +121,12 @@ assert.equal(isStaleDoneTask(doneOn(today), today), false);
 assert.equal(isStaleDoneTask({ ...doneOn(droppedDay), repeat: daily }, today), false);
 assert.equal(isStaleDoneTask({ status: 'default', repeat: null, completedAt: null }, today), false);
 assert.equal(isStaleDoneTask(doneOn(null), today), false);
+
+assert.equal(canBackfillDay(daily, '2026-09-01', '2026-09-18', '2026-09-19'), true);
+assert.equal(canBackfillDay(daily, '2026-09-01', '2026-09-17', '2026-09-19'), true);
+assert.equal(canBackfillDay(daily, '2026-09-01', '2026-09-16', '2026-09-19'), false);
+assert.equal(canBackfillDay(daily, '2026-09-01', '2026-09-19', '2026-09-19'), false);
+assert.equal(canBackfillDay(mwf, '2026-09-01', '2026-09-20', '2026-09-21'), false); // Sunday
+assert.equal(canBackfillDay(daily, '2026-09-18', '2026-09-17', '2026-09-19'), false); // before start
 
 console.log('logic.selfcheck OK');
